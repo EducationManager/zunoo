@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zuno Bot — Registro de Subbots</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #131722;
+      --card-2: #191f2e;
+      --border: #252d42;
+      --text: #f3f5f9;
+      --muted: #98a2b3;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top, #1d1120 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(225, 29, 72, 0.16);
+      color: #fb7185;
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    h1 { font-size: 28px; font-weight: 800; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      margin-top: 16px;
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-sm {
+      width: auto;
+      margin-top: 0;
+      padding: 7px 12px;
+      font-size: 12px;
+      background: #242b3d;
+    }
+
+    .btn-sm:hover { background: #333d57; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
+
+    .pairing-box {
+      margin-top: 16px;
+      background: var(--card-2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      display: none;
+    }
+
+    .pairing-code {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      color: #fda4af;
+      margin: 8px 0;
+      user-select: all;
+    }
+
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .msg.ok { display: block; background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .msg.err { display: block; background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    .subbot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 430px;
+      overflow-y: auto;
+    }
+
+    .subbot-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .subbot-id { font-weight: 700; font-size: 14px; }
+    .subbot-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .st-conectado, .st-activo { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .st-pendiente, .st-vinculando { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .st-desconectado { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+
+    .actions { display: flex; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="badge">ZUNO BOT • SUBBOTS</div>
+        <h1>Registro de Subbots</h1>
+        <p class="subtitle">Registra tu número para vincular un subbot y administrar las sesiones activas.</p>
+      </div>
+      <button class="btn btn-sm" onclick="cargarSubbots()">🔄 Actualizar lista</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>➕ Registrar nuevo subbot</h2>
+        <form id="formSubbot">
+          <label for="numero">Número de WhatsApp (con código de país, sin + ni espacios)</label>
+          <input id="numero" type="text" placeholder="Ej: 595981123456" required />
+
+          <label for="alias">Nombre / Alias (opcional)</label>
+          <input id="alias" type="text" placeholder="Ej: Subbot de Fulano" />
+
+          <label for="metodo">Método de vinculación</label>
+          <select id="metodo">
+            <option value="code">Código de vinculación (8 dígitos)</option>
+            <option value="qr">Solicitud de sesión QR</option>
+          </select>
+
+          <button class="btn" type="submit" id="btnRegistrar">Registrar Subbot</button>
+        </form>
+
+        <div id="mensaje" class="msg"></div>
+
+        <div id="pairingBox" class="pairing-box">
+          <div style="font-size: 12px; color: var(--muted);">Código de vinculación en WhatsApp:</div>
+          <div id="pairingCode" class="pairing-code">---- ----</div>
+          <div style="font-size: 12px; color: var(--muted);">WhatsApp → Dispositivos vinculados → Vincular con número de teléfono</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🤖 Subbots registrados</h2>
+        <div id="listaSubbots" class="subbot-list">
+          <p class="subtitle">Cargando...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('formSubbot');
+    const msgEl = document.getElementById('mensaje');
+    const pairingBox = document.getElementById('pairingBox');
+    const pairingCodeEl = document.getElementById('pairingCode');
+    const listaEl = document.getElementById('listaSubbots');
+    const btnRegistrar = document.getElementById('btnRegistrar');
+
+    function mostrarMensaje(texto, tipo = 'ok') {
+      msgEl.textContent = texto;
+      msgEl.className = `msg ${tipo}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    async function cargarSubbots() {
+      try {
+        const res = await fetch('/api/subbots');
+        const data = await res.json();
+        const items = Array.isArray(data.subbots) ? data.subbots : [];
+
+        if (!items.length) {
+          listaEl.innerHTML = '<p class="subtitle">No hay subbots registrados todavía.</p>';
+          return;
+        }
+
+        listaEl.innerHTML = items.map((s) => {
+          const st = String(s.estado || 'pendiente').toLowerCase();
+          return `
+            <div class="subbot-item">
+              <div>
+                <div class="subbot-id">+${escapeHtml(s.numero)} ${s.alias ? `• ${escapeHtml(s.alias)}` : ''}</div>
+                <div class="subbot-meta">
+                  Método: ${escapeHtml(s.metodo || 'code')}
+                  ${s.codigo ? ` • Código: <strong>${escapeHtml(s.codigo)}</strong>` : ''}
+                </div>
+              </div>
+              <div class="actions">
+                <span class="status st-${escapeHtml(st)}">${escapeHtml(s.estado || 'pendiente')}</span>
+                <button class="btn btn-sm btn-danger" onclick="eliminarSubbot('${escapeHtml(s.numero)}')">Eliminar</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        listaEl.innerHTML = '<p class="subtitle">Error al cargar los subbots.</p>';
+      }
+    }
+
+    async function eliminarSubbot(numero) {
+      try {
+        const res = await fetch(`/api/subbots/${encodeURIComponent(numero)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) return mostrarMensaje(data.error || 'No se pudo eliminar.', 'err');
+        mostrarMensaje(`Subbot +${numero} eliminado.`);
+        cargarSubbots();
+      } catch {
+        mostrarMensaje('Error de red al eliminar.', 'err');
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const numero = document.getElementById('numero').value.replace(/\D/g, '');
+      const alias = document.getElementById('alias').value.trim();
+      const metodo = document.getElementById('metodo').value;
+
+      if (numero.length < 7 || numero.length > 15) {
+        return mostrarMensaje('Ingresa un número válido con código de país (7 a 15 dígitos).', 'err');
+      }
+
+      btnRegistrar.disabled = true;
+      pairingBox.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/subbots', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ numero, alias, metodo })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          mostrarMensaje(data.error || 'No se pudo registrar el subbot.', 'err');
+        } else {
+          mostrarMensaje(data.mensaje || `Subbot +${numero} registrado.`);
+          if (data.codigo) {
+            pairingCodeEl.textContent = data.codigo;
+            pairingBox.style.display = 'block';
+          }
+          cargarSubbots();
+        }
+      } catch {
+        mostrarMensaje('Error de conexión con el servidor.', 'err');
+      } finally {
+        btnRegistrar.disabled = false;
+      }
+    });
+
+    cargarSubbots();
+    setInterval(cargarSubbots, 8000);
+  </script>
+</body>
+</html>
